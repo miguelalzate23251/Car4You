@@ -1,0 +1,338 @@
+================================================================================
+-- CAR4YOU - EXTENSIÓN DE ESTRUCTURA PARA COLOMBIA
+-- Versión: 1.0
+-- Fecha: 2026-05-23
+-- Descripción: Expande las tablas existentes para hacerlas más completas
+--              y adaptadas al mercado colombiano
+================================================================================
+
+-- ============================================================================
+-- 1. EXTENDER TABLA USUARIOS
+-- ============================================================================
+
+-- Agregar nuevas columnas a USUARIOS
+ALTER TABLE USUARIOS ADD (
+    TIPO_DOCUMENTO      VARCHAR2(10),      -- CC, CE, PA, etc.
+    DOCUMENTO           VARCHAR2(50) UNIQUE,
+    CIUDAD              VARCHAR2(100),
+    DEPARTAMENTO        VARCHAR2(100),
+    CODIGO_POSTAL       VARCHAR2(10),
+    DIRECCION           VARCHAR2(255),
+    GENERO              VARCHAR2(10),      -- M, F, O
+    FECHA_NACIMIENTO    DATE,
+    CALIFICACION_PROM   NUMBER(3,1) DEFAULT 5.0,
+    NUMERO_VIAJES       NUMBER DEFAULT 0,
+    CUENTA_BLOQUEADA    NUMBER(1) DEFAULT 0,
+    MOTIVO_BLOQUEO      VARCHAR2(255),
+    FECHA_BLOQUEO       TIMESTAMP,
+    POLITICA_PRIVACIDAD NUMBER(1) DEFAULT 0,
+    TERMINOS_CONDICIONES NUMBER(1) DEFAULT 0,
+    ULTIMO_LOGIN        TIMESTAMP,
+    DESCRIPCION_CUENTA  VARCHAR2(500)
+);
+
+-- Crear índices para búsquedas frecuentes
+CREATE INDEX IDX_USUARIOS_DOCUMENTO ON USUARIOS(DOCUMENTO);
+CREATE INDEX IDX_USUARIOS_CIUDAD ON USUARIOS(CIUDAD);
+CREATE INDEX IDX_USUARIOS_TELEFONO ON USUARIOS(TELEFONO);
+CREATE INDEX IDX_USUARIOS_ACTIVO ON USUARIOS(ACTIVO);
+
+-- ============================================================================
+-- 2. EXTENDER TABLA VEHICULOS
+-- ============================================================================
+
+-- Agregar nuevas columnas a VEHICULOS
+ALTER TABLE VEHICULOS ADD (
+    TIPO_VEHICULO       VARCHAR2(50),      -- Auto, Moto, Camioneta, etc.
+    DESCRIPCION         VARCHAR2(500),
+    NUMERO_MOTOR        VARCHAR2(50),
+    NUMERO_CHASIS       VARCHAR2(50),
+    LICENCIA_NUMERO     VARCHAR2(50),
+    LICENCIA_CATEGORIA  VARCHAR2(10),      -- A, B, C, etc.
+    LICENCIA_VENCIMIENTO DATE,
+    SEGURO_NUMERO       VARCHAR2(50),
+    SEGURO_ASEGURADORA  VARCHAR2(100),
+    SEGURO_VENCIMIENTO  DATE,
+    CERTIFICADO_TECNICO_NUM VARCHAR2(50),
+    CERTIFICADO_VENCIMIENTO DATE,
+    PEAJE_PERMITIDO     NUMBER(1) DEFAULT 1,
+    FUMADORES_PERMITIDO NUMBER(1) DEFAULT 0,
+    MASCOTAS_PERMITIDO  NUMBER(1) DEFAULT 0,
+    TEMPERATURA_CONTROL NUMBER(1) DEFAULT 0,
+    NUMERO_PUERTAS      NUMBER(1) DEFAULT 4,
+    ULTIMA_INSPECCION   DATE,
+    KM_ACTUALES         NUMBER DEFAULT 0
+);
+
+-- Crear índices para búsquedas
+CREATE INDEX IDX_VEHICULOS_PLACA ON VEHICULOS(PLACA);
+CREATE INDEX IDX_VEHICULOS_LICENCIA ON VEHICULOS(LICENCIA_NUMERO);
+
+-- ============================================================================
+-- 3. CREAR TABLA SOLICITUDES_CAMBIO_ROL (si no existe)
+-- ============================================================================
+
+-- Esta tabla ya debería existir del script anterior, pero nos aseguramos
+CREATE TABLE SOLICITUDES_CAMBIO_ROL (
+    ID_SOLICITUD        NUMBER PRIMARY KEY,
+    ID_USUARIO          NUMBER NOT NULL,
+    ID_VEHICULO         NUMBER,
+    NUMERO_LICENCIA     VARCHAR2(50),
+    FOTO_LICENCIA_URL   VARCHAR2(500),
+    ESTADO              VARCHAR2(50) DEFAULT 'PENDIENTE',
+    FECHA_SOLICITUD     TIMESTAMP DEFAULT SYSTIMESTAMP,
+    FECHA_APROBACION    TIMESTAMP,
+    MOTIVO_RECHAZO      VARCHAR2(500),
+    COMENTARIOS_ADMIN   VARCHAR2(500),
+    ID_ADMIN_APROBADOR  NUMBER,
+    CREATED_AT          TIMESTAMP DEFAULT SYSTIMESTAMP,
+    UPDATED_AT          TIMESTAMP DEFAULT SYSTIMESTAMP,
+    CONSTRAINT FK_SOLICITUD_USUARIO FOREIGN KEY (ID_USUARIO)
+        REFERENCES USUARIOS(ID_USUARIO),
+    CONSTRAINT FK_SOLICITUD_VEHICULO FOREIGN KEY (ID_VEHICULO)
+        REFERENCES VEHICULOS(ID_VEHICULO),
+    CONSTRAINT FK_SOLICITUD_ADMIN FOREIGN KEY (ID_ADMIN_APROBADOR)
+        REFERENCES USUARIOS(ID_USUARIO)
+);
+
+CREATE INDEX IDX_SOLICITUD_USUARIO ON SOLICITUDES_CAMBIO_ROL(ID_USUARIO);
+CREATE INDEX IDX_SOLICITUD_ESTADO ON SOLICITUDES_CAMBIO_ROL(ESTADO);
+CREATE INDEX IDX_SOLICITUD_FECHA ON SOLICITUDES_CAMBIO_ROL(FECHA_SOLICITUD);
+
+-- ============================================================================
+-- 4. ACTUALIZAR TABLA CIUDADES CON CIUDADES COLOMBIANAS REALES
+-- ============================================================================
+
+-- Insertar ciudades principales de Colombia
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Bogotá', 'Cundinamarca', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Medellín', 'Antioquia', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Cali', 'Valle del Cauca', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Barranquilla', 'Atlántico', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Santa Marta', 'Magdalena', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Cartagena', 'Bolívar', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Bucaramanga', 'Santander', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Cúcuta', 'Norte de Santander', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Manizales', 'Caldas', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Armenia', 'Quindío', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Pereira', 'Risaralda', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Ibagué', 'Tolima', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Neiva', 'Huila', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Villavicencio', 'Meta', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Popayán', 'Cauca', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Pasto', 'Nariño', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Quibdó', 'Chocó', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Puerto Asís', 'Putumayo', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Leticia', 'Amazonas', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Valledupar', 'Cesar', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Montería', 'Córdoba', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Sincelejo', 'Sucre', 'Colombia', 1);
+INSERT INTO CIUDADES (NOMBRE, DEPARTAMENTO, PAIS, ACTIVO) VALUES
+('Riohacha', 'La Guajira', 'Colombia', 1);
+
+COMMIT;
+
+-- ============================================================================
+-- 5. AGREGAR MARCAS DE VEHÍCULOS POPULARES EN COLOMBIA
+-- ============================================================================
+
+INSERT INTO MARCAS_VEHICULOS (NOMBRE, PAIS_ORIGEN, ACTIVO) VALUES
+('Toyota', 'Japón', 1);
+INSERT INTO MARCAS_VEHICULOS (NOMBRE, PAIS_ORIGEN, ACTIVO) VALUES
+('Chevrolet', 'Estados Unidos', 1);
+INSERT INTO MARCAS_VEHICULOS (NOMBRE, PAIS_ORIGEN, ACTIVO) VALUES
+('Hyundai', 'Corea del Sur', 1);
+INSERT INTO MARCAS_VEHICULOS (NOMBRE, PAIS_ORIGEN, ACTIVO) VALUES
+('Kia', 'Corea del Sur', 1);
+INSERT INTO MARCAS_VEHICULOS (NOMBRE, PAIS_ORIGEN, ACTIVO) VALUES
+('Volkswagen', 'Alemania', 1);
+INSERT INTO MARCAS_VEHICULOS (NOMBRE, PAIS_ORIGEN, ACTIVO) VALUES
+('Renault', 'Francia', 1);
+INSERT INTO MARCAS_VEHICULOS (NOMBRE, PAIS_ORIGEN, ACTIVO) VALUES
+('Honda', 'Japón', 1);
+INSERT INTO MARCAS_VEHICULOS (NOMBRE, PAIS_ORIGEN, ACTIVO) VALUES
+('Mazda', 'Japón', 1);
+INSERT INTO MARCAS_VEHICULOS (NOMBRE, PAIS_ORIGEN, ACTIVO) VALUES
+('Ford', 'Estados Unidos', 1);
+INSERT INTO MARCAS_VEHICULOS (NOMBRE, PAIS_ORIGEN, ACTIVO) VALUES
+('Nissan', 'Japón', 1);
+INSERT INTO MARCAS_VEHICULOS (NOMBRE, PAIS_ORIGEN, ACTIVO) VALUES
+('BMW', 'Alemania', 1);
+INSERT INTO MARCAS_VEHICULOS (NOMBRE, PAIS_ORIGEN, ACTIVO) VALUES
+('Audi', 'Alemania', 1);
+INSERT INTO MARCAS_VEHICULOS (NOMBRE, PAIS_ORIGEN, ACTIVO) VALUES
+('Mitsubishi', 'Japón', 1);
+INSERT INTO MARCAS_VEHICULOS (NOMBRE, PAIS_ORIGEN, ACTIVO) VALUES
+('Suzuki', 'Japón', 1);
+INSERT INTO MARCAS_VEHICULOS (NOMBRE, PAIS_ORIGEN, ACTIVO) VALUES
+('Subaru', 'Japón', 1);
+INSERT INTO MARCAS_VEHICULOS (NOMBRE, PAIS_ORIGEN, ACTIVO) VALUES
+('GAC', 'China', 1);
+INSERT INTO MARCAS_VEHICULOS (NOMBRE, PAIS_ORIGEN, ACTIVO) VALUES
+('Changan', 'China', 1);
+INSERT INTO MARCAS_VEHICULOS (NOMBRE, PAIS_ORIGEN, ACTIVO) VALUES
+('Geely', 'China', 1);
+
+COMMIT;
+
+-- ============================================================================
+-- 6. CREAR TABLA COMPLEMENTARIA PARA DOCUMENTOS DE USUARIO
+-- ============================================================================
+
+CREATE SEQUENCE documentos_usuario_seq START WITH 1 INCREMENT BY 1 NOCYCLE;
+
+CREATE TABLE DOCUMENTOS_USUARIO (
+    ID_DOCUMENTO        NUMBER PRIMARY KEY,
+    ID_USUARIO          NUMBER NOT NULL,
+    TIPO_DOCUMENTO      VARCHAR2(50),      -- Cédula, Pasaporte, Licencia, etc.
+    NUMERO_DOCUMENTO    VARCHAR2(50),
+    ARCHIVO_URL         VARCHAR2(500),
+    FECHA_EXPEDICION    DATE,
+    FECHA_VENCIMIENTO   DATE,
+    ESTADO              VARCHAR2(50) DEFAULT 'VIGENTE',
+    VERIFICADO_POR      NUMBER,
+    FECHA_VERIFICACION  TIMESTAMP,
+    CREATED_AT          TIMESTAMP DEFAULT SYSTIMESTAMP,
+    CONSTRAINT FK_DOC_USUARIO FOREIGN KEY (ID_USUARIO)
+        REFERENCES USUARIOS(ID_USUARIO),
+    CONSTRAINT FK_DOC_VERIFICADOR FOREIGN KEY (VERIFICADO_POR)
+        REFERENCES USUARIOS(ID_USUARIO)
+);
+
+CREATE INDEX IDX_DOC_USUARIO ON DOCUMENTOS_USUARIO(ID_USUARIO);
+CREATE INDEX IDX_DOC_TIPO ON DOCUMENTOS_USUARIO(TIPO_DOCUMENTO);
+
+-- ============================================================================
+-- 7. MEJORAR TABLA ROLES
+-- ============================================================================
+
+-- Insertar roles si no existen
+INSERT INTO TIPOS_ROLES (NOMBRE, DESCRIPCION, ACTIVO) VALUES
+('PASAJERO', 'Usuario que solicita viajes', 1);
+INSERT INTO TIPOS_ROLES (NOMBRE, DESCRIPCION, ACTIVO) VALUES
+('CONDUCTOR', 'Usuario que ofrece viajes', 1);
+INSERT INTO TIPOS_ROLES (NOMBRE, DESCRIPCION, ACTIVO) VALUES
+('ADMINISTRADOR', 'Gestor del sistema', 1);
+INSERT INTO TIPOS_ROLES (NOMBRE, DESCRIPCION, ACTIVO) VALUES
+('SOPORTE', 'Personal de soporte técnico', 1);
+
+COMMIT;
+
+-- ============================================================================
+-- 8. CREAR VISTA PARA USUARIOS CON INFORMACIÓN COMPLETA
+-- ============================================================================
+
+CREATE OR REPLACE VIEW V_USUARIOS_COMPLETO AS
+SELECT
+    u.ID_USUARIO,
+    u.NOMBRE,
+    u.CORREO,
+    u.TELEFONO,
+    u.TIPO_DOCUMENTO,
+    u.DOCUMENTO,
+    u.CIUDAD,
+    u.DEPARTAMENTO,
+    u.CODIGO_POSTAL,
+    u.DIRECCION,
+    u.GENERO,
+    u.FECHA_NACIMIENTO,
+    tr.NOMBRE as ROL,
+    u.CALIFICACION_PROM,
+    u.NUMERO_VIAJES,
+    u.ACTIVO,
+    u.CUENTA_BLOQUEADA,
+    u.ULTIMO_LOGIN,
+    u.CREATED_AT,
+    u.UPDATED_AT
+FROM USUARIOS u
+LEFT JOIN TIPOS_ROLES tr ON u.ID_ROL = tr.ID_ROL;
+
+-- ============================================================================
+-- 9. CREAR VISTA PARA VEHÍCULOS CON INFORMACIÓN COMPLETA
+-- ============================================================================
+
+CREATE OR REPLACE VIEW V_VEHICULOS_COMPLETO AS
+SELECT
+    v.ID_VEHICULO,
+    v.ID_CONDUCTOR,
+    u.NOMBRE as CONDUCTOR_NOMBRE,
+    u.CORREO as CONDUCTOR_CORREO,
+    v.PLACA,
+    m.NOMBRE as MARCA,
+    v.MODELO,
+    v.ANIO,
+    v.COLOR,
+    v.TIPO_VEHICULO,
+    v.CAPACIDAD,
+    v.NUMERO_PUERTAS,
+    v.LICENCIA_NUMERO,
+    v.LICENCIA_CATEGORIA,
+    v.LICENCIA_VENCIMIENTO,
+    v.SEGURO_NUMERO,
+    v.SEGURO_ASEGURADORA,
+    v.SEGURO_VENCIMIENTO,
+    v.CERTIFICADO_TECNICO_NUM,
+    v.CERTIFICADO_VENCIMIENTO,
+    v.PEAJE_PERMITIDO,
+    v.FUMADORES_PERMITIDO,
+    v.MASCOTAS_PERMITIDO,
+    v.TEMPERATURA_CONTROL,
+    v.KM_ACTUALES,
+    v.ACTIVO,
+    v.CREATED_AT,
+    v.UPDATED_AT
+FROM VEHICULOS v
+JOIN USUARIOS u ON v.ID_CONDUCTOR = u.ID_USUARIO
+JOIN MARCAS_VEHICULOS m ON v.ID_MARCA = m.ID_MARCA;
+
+-- ============================================================================
+-- 10. CREAR TABLA DE AUDITORÍA PARA USUARIOS
+-- ============================================================================
+
+CREATE SEQUENCE auditoria_usuarios_seq START WITH 1 INCREMENT BY 1 NOCYCLE;
+
+CREATE TABLE AUDITORIA_USUARIOS (
+    ID_AUDITORIA        NUMBER PRIMARY KEY,
+    ID_USUARIO          NUMBER NOT NULL,
+    ACCION              VARCHAR2(100),     -- INSERT, UPDATE, DELETE
+    USUARIO_ANTERIOR    CLOB,              -- JSON con valores anteriores
+    USUARIO_NUEVO       CLOB,              -- JSON con valores nuevos
+    ID_USUARIO_MODIF    NUMBER,            -- Quién hizo el cambio
+    FECHA_CAMBIO        TIMESTAMP DEFAULT SYSTIMESTAMP,
+    IP_ORIGEN           VARCHAR2(45),
+    CONSTRAINT FK_AUD_USUARIO FOREIGN KEY (ID_USUARIO)
+        REFERENCES USUARIOS(ID_USUARIO)
+);
+
+CREATE INDEX IDX_AUD_USUARIO ON AUDITORIA_USUARIOS(ID_USUARIO);
+CREATE INDEX IDX_AUD_FECHA ON AUDITORIA_USUARIOS(FECHA_CAMBIO);
+
+COMMIT;
+
+-- ============================================================================
+-- ✅ FIN DEL SCRIPT
+-- ============================================================================
+-- Ejecutar: @database/04_EXTENDER_ESTRUCTURA_COLOMBIA.sql
+-- Resultado: Estructura de BD expandida para Colombia
+================================================================================

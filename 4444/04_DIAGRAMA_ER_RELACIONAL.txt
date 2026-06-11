@@ -1,0 +1,244 @@
+================================================================================
+  DIAGRAMA ENTIDAD-RELACIÓN (ER) - CAR4YOU
+  Modelo Relacional en Tercera Forma Normal (3FN)
+================================================================================
+
+                        TABLAS DE DOMINIO (CATÁLOGOS)
+                        ================================
+
+┌─────────────────────────────┐
+│ TIPOS_ROLES                 │
+├─────────────────────────────┤
+│ PK: ID_ROL                  │
+│    NOMBRE                   │ (UNIQUE)
+│    DESCRIPCION              │
+│    ACTIVO                   │
+│    CREATED_AT               │
+└─────────────────────────────┘
+          │
+          │ 1:N
+          │
+          ▼
+┌─────────────────────────────────────────────────────────┐
+│ USUARIOS                                                │
+├─────────────────────────────────────────────────────────┤
+│ PK: ID_USUARIO                                          │
+│    NOMBRE                                               │
+│    CORREO                   │ (UNIQUE)                  │
+│    CONTRASENA               │                           │
+│    TELEFONO                 │                           │
+│    FOTOGRAFIA               │ (BLOB)                    │
+│ FK: ID_ROL → TIPOS_ROLES                                │
+│    ACTIVO, VERIFICADO                                   │
+│    CREATED_AT, UPDATED_AT                               │
+└─────────────────────────────────────────────────────────┘
+          │
+    ┌─────┼─────┐
+    │     │     │
+    │ 1:N │ 1:N │ 1:N
+    │     │     │
+    ▼     ▼     ▼
+
+┌──────────────────────┐  ┌──────────────────────┐  ┌─────────────────┐
+│ VEHICULOS            │  │ VIAJES               │  │ RESERVAS        │
+├──────────────────────┤  ├──────────────────────┤  ├─────────────────┤
+│ PK: ID_VEHICULO      │  │ PK: ID_VIAJE         │  │ PK: ID_RESERVA  │
+│ FK: ID_CONDUCTOR ────┼──┤ FK: ID_CONDUCTOR ────┼──┤ FK: ID_PASAJERO │
+│     (→ USUARIOS)     │  │     (→ USUARIOS)     │  │ (→ USUARIOS)    │
+│ FK: ID_MARCA         │  │ FK: ID_VEHICULO      │  │ FK: ID_VIAJE    │
+│     (→ MARCAS_VEHC.) │  │ FK: ID_EST_VIAJE     │  │ FK: ID_EST_RES. │
+│    PLACA (UNIQUE)    │  │ FK: ID_CIUDAD_ORIGEN │  │ CANTIDAD_PASAJ. │
+│    MODELO, AÑO       │  │ FK: ID_CIUDAD_DEST.  │  │ FECHA_RESERVA   │
+│    COLOR, CAPACIDAD  │  │                      │  │ FECHA_CANCEL.   │
+│    FOTOGRAFIA (BLOB) │  │ ORIGEN, DESTINO      │  │ RAZON_CANCEL.   │
+│    DOCUMENTACION     │  │ PRECIO, DISTANCIA    │  │ CREATED_AT      │
+│    ACTIVO            │  │ CUPOS_TOTAL          │  └─────────────────┘
+│    CREATED_AT        │  │ CUPOS_DISPONIBLES    │
+└──────────────────────┘  │ DURACION_MIN         │
+        │                 │ FECHA_INICIO         │
+        │ 1:N             │ FECHA_FIN            │
+        │                 │ LATITUD, LONGITUD    │
+        ▼                 │ CREATED_AT, UPDATED  │
+┌──────────────────────┐  └──────────────────────┘
+│ MARCAS_VEHICULOS     │          │ 1:N
+├──────────────────────┤          │
+│ PK: ID_MARCA         │    ┌─────┴──────────┐
+│    NOMBRE (UNIQUE)   │    │                │
+│    PAIS_ORIGEN       │    ▼                ▼
+│    ACTIVO            │ ┌──────────┐   ┌──────────────┐
+│    CREATED_AT        │ │ PAGOS    │   │ CALIFICACIONES│
+└──────────────────────┘ ├──────────┤   ├──────────────┤
+                         │ PK: ID.. │   │ PK: ID_CALIF │
+                         │ FK: VIAJE│   │ FK: ID_VIAJE │
+                         │ FK: USU..│   │ FK: ID_CALIF.│
+                         │ FK: MET..│   │ FK: ID_CALIF.│
+                         │ FK: ESTADO   │ CALIFICACION │
+                         │ MONTO    │   │ COMENTARIO   │
+                         │ FECHA    │   │ TIPO_CALIF.  │
+                         │ REF_TXN  │   │ CREATED_AT   │
+                         │ CREATED  │   └──────────────┘
+                         └──────────┘
+
+┌────────────────────────────────┐  ┌────────────────────────┐
+│ METODOS_PAGO                   │  │ ESTADOS_PAGO           │
+├────────────────────────────────┤  ├────────────────────────┤
+│ PK: ID_METODO                  │  │ PK: ID_ESTADO          │
+│    NOMBRE (UNIQUE)             │  │    NOMBRE (UNIQUE)     │
+│    DESCRIPCION                 │  │    DESCRIPCION         │
+│    ACTIVO                      │  │    ACTIVO              │
+│    CREATED_AT                  │  │    CREATED_AT          │
+└────────────────────────────────┘  └────────────────────────┘
+             │                                │
+             │ 1:N                           │ 1:N
+             │                               │
+             └───────────────────┬───────────┘
+                                 │
+                         ┌───────▼────────┐
+                         │ PAGOS (FK)     │
+                         └────────────────┘
+
+┌────────────────────────────────┐  ┌────────────────────────┐
+│ CIUDADES                       │  │ ESTADOS_VIAJE          │
+├────────────────────────────────┤  ├────────────────────────┤
+│ PK: ID_CIUDAD                  │  │ PK: ID_ESTADO          │
+│    NOMBRE (UNIQUE)             │  │    NOMBRE (UNIQUE)     │
+│    DEPARTAMENTO                │  │    DESCRIPCION         │
+│    PAIS                        │  │    ACTIVO              │
+│    ACTIVO                      │  │    CREATED_AT          │
+│    CREATED_AT                  │  └────────────────────────┘
+└────────────────────────────────┘           │
+             │                              │ 1:N
+             │ 1:N                         │
+             │                             │
+             └──────────────┬──────────────┘
+                            │
+                    ┌───────▼────────┐
+                    │ VIAJES (FK)    │
+                    └────────────────┘
+
+┌────────────────────────────────┐
+│ ESTADOS_RESERVA                │
+├────────────────────────────────┤
+│ PK: ID_ESTADO                  │
+│    NOMBRE (UNIQUE)             │
+│    DESCRIPCION                 │
+│    ACTIVO                      │
+│    CREATED_AT                  │
+└────────────────────────────────┘
+             │
+             │ 1:N
+             │
+             ▼
+        ┌──────────┐
+        │ RESERVAS │
+        │ (FK)     │
+        └──────────┘
+
+
+================================================================================
+                       CARDINALIDAD DE RELACIONES
+================================================================================
+
+USUARIOS ───1:N──→ TIPOS_ROLES
+  Un rol tiene muchos usuarios
+
+USUARIOS ───1:N──→ VEHICULOS
+  Un conductor registra múltiples vehículos
+
+USUARIOS ───1:N──→ VIAJES
+  Un conductor publica múltiples viajes
+
+USUARIOS ───1:N──→ RESERVAS (como PASAJERO)
+  Un pasajero realiza múltiples reservas
+
+USUARIOS ───1:N──→ PAGOS
+  Un usuario realiza múltiples pagos
+
+USUARIOS ───1:N──→ CALIFICACIONES (como CALIFICADOR y CALIFICADO)
+  Un usuario califica y es calificado múltiples veces
+
+VEHICULOS ───1:N──→ MARCAS_VEHICULOS
+  Una marca tiene múltiples vehículos
+
+VIAJES ───1:N──→ VEHICULOS
+  Un vehículo se usa en múltiples viajes
+
+VIAJES ───1:N──→ ESTADOS_VIAJE
+  Un estado se asigna a múltiples viajes
+
+VIAJES ───1:N──→ CIUDADES (origen/destino)
+  Una ciudad es origen/destino de múltiples viajes
+
+VIAJES ───1:N──→ RESERVAS
+  Un viaje tiene múltiples reservas
+
+VIAJES ───1:N──→ PAGOS
+  Un viaje genera múltiples pagos
+
+VIAJES ───1:N──→ CALIFICACIONES
+  Un viaje puede tener múltiples calificaciones
+
+RESERVAS ───1:N──→ ESTADOS_RESERVA
+  Un estado se asigna a múltiples reservas
+
+PAGOS ───1:N──→ ESTADOS_PAGO
+  Un estado se asigna a múltiples pagos
+
+PAGOS ───1:N──→ METODOS_PAGO
+  Un método de pago se usa en múltiples pagos
+
+
+================================================================================
+                          RESUMEN DE TABLAS
+================================================================================
+
+TABLAS DE DOMINIO (7):
+  ✓ TIPOS_ROLES           - Roles del sistema
+  ✓ CIUDADES              - Ubicaciones geográficas
+  ✓ MARCAS_VEHICULOS      - Fabricantes de vehículos
+  ✓ METODOS_PAGO          - Formas de pago disponibles
+  ✓ ESTADOS_VIAJE         - Estados posibles de viajes
+  ✓ ESTADOS_RESERVA       - Estados posibles de reservas
+  ✓ ESTADOS_PAGO          - Estados posibles de pagos
+
+TABLAS TRANSACCIONALES (6):
+  ✓ USUARIOS              - Conductores, pasajeros, administradores
+  ✓ VEHICULOS             - Vehículos registrados
+  ✓ VIAJES                - Viajes publicados
+  ✓ RESERVAS              - Reservas de pasajeros
+  ✓ PAGOS                 - Pagos realizados
+  ✓ CALIFICACIONES        - Calificaciones entre usuarios
+
+TOTAL: 13 TABLAS
+  - Claves Primarias: 13
+  - Claves Foráneas: 21
+  - Índices: 27
+
+
+================================================================================
+                          MEJORAS DE 3FN
+================================================================================
+
+Eliminación de Redundancias:
+  ✓ VIAJES: Removido campo ESTADO (redundante con ID_ESTADO_VIAJE)
+  ✓ PAGOS: Removido campo ESTADO (redundante con ID_ESTADO_PAGO)
+  ✓ RESERVAS: Removido campo ESTADO (redundante con ID_ESTADO_RESERVA)
+  ✓ VEHICULOS: Removido campo MARCA (redundante con ID_MARCA)
+
+Reorganización de Datos:
+  ✓ VIAJES: Removidos CALIFICACION y COMENTARIO (pertenecen a CALIFICACIONES)
+  ✓ VIAJES: Removido ID_PASAJERO (multiusuario - usar RESERVAS)
+
+Nuevos Campos Agregados:
+  ✓ VIAJES: CUPOS_TOTAL, CUPOS_DISPONIBLES (mejor gestión de espacios)
+
+Beneficios:
+  ✓ Base de datos más pequeña (menos almacenamiento)
+  ✓ Mejor rendimiento en consultas (menos campos por tabla)
+  ✓ Integridad garantizada (un solo punto de verdad)
+  ✓ Mantenimiento simplificado (cambios en un lugar)
+  ✓ Escalabilidad mejorada (estructura preparada para crecer)
+
+================================================================================
+FIN DEL DIAGRAMA ER
+================================================================================

@@ -75,6 +75,24 @@ const RUTAS: RutaConfig[] = [
     ],
   },
   {
+    match: "/pasajeros",
+    saludo: "¿Buscas viaje? Te muestro cómo ahorrar siendo pasajero 🚗",
+    tips: [
+      "Hasta 60% más barato que un taxi 💸",
+      "Reservas en segundos y chateas con tu conductor 💬",
+      "Conductores verificados y calificados ⭐",
+    ],
+  },
+  {
+    match: "/conductores",
+    saludo: "¿Tienes carro? Aprovecha los asientos vacíos y genera ingresos 🚘",
+    tips: [
+      "Tú eliges horario, ruta y precio.",
+      "Cubre la gasolina compartiendo el camino ⛽",
+      "Recibe pagos seguros y buenas calificaciones ⭐",
+    ],
+  },
+  {
     match: "/registro",
     saludo: "¡Crea tu cuenta! Elige tu rol y empieza 🤖",
     tips: [
@@ -97,6 +115,20 @@ const RUTAS: RutaConfig[] = [
     ],
   },
 ];
+
+/** Frases divertidas que Robi suelta al hacer clic en él (rotan al azar). */
+export const REACCIONES: string[] = [
+  "¡Hey! ¿Listo para tu próximo viaje? 🚗",
+  "Beep boop… ¡soy tu copiloto! 🤖",
+  "Pst… compartir el camino es más barato y más divertido 😉",
+  "¿Sabías que ahorras hasta un 60%? 💸",
+  "¡Vamos! Regístrate gratis y te muestro todo ✨",
+  "Cada viaje compartido = menos CO₂ 🌱",
+  "Estoy aquí si necesitas ayuda 💙",
+];
+
+/** Mensaje cuando el usuario baja bastante en la página (cerca del CTA). */
+export const MENSAJE_SCROLL = "¡Te está gustando! Regístrate gratis y empieza 🎉";
 
 /** Devuelve el contenido de la mascota para una ruta (match por prefijo más largo). */
 export function getMascotaContenido(pathname: string): MascotaContenido {

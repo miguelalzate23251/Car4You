@@ -1,82 +1,15 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { X, Sparkles } from "lucide-react";
-import { getMascotaContenido } from "@/lib/mascota-mensajes";
+import { getMascotaContenido, REACCIONES, MENSAJE_SCROLL } from "@/lib/mascota-mensajes";
+import RobiSvg, { type RobiMood } from "@/components/RobiSvg";
 
 const HIDDEN_KEY = "c4y_panda_hidden";
 const IDLE_TIP = 25; // s sin actividad → empieza a dar tips
 const IDLE_SLEEP = 75; // s sin actividad → se duerme
 const TIP_ROTATE = 11; // s entre tips
-
-/** Robot SVG (Robi) — copiloto amigable. `sleeping` cierra los ojos feliz. */
-function RobotSVG({ sleeping }: { sleeping: boolean }) {
-  return (
-    <svg viewBox="0 0 120 120" className="w-full h-full" aria-hidden="true">
-      <defs>
-        <linearGradient id="robi-body" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#fbfcff" />
-          <stop offset="100%" stopColor="#dbe2ee" />
-        </linearGradient>
-        <radialGradient id="robi-screen" cx="50%" cy="42%" r="72%">
-          <stop offset="0%" stopColor="#26354c" />
-          <stop offset="100%" stopColor="#151e2c" />
-        </radialGradient>
-        <radialGradient id="robi-glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#5eead4" stopOpacity="0.6" />
-          <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-
-      {/* antena con luz (color del rol) */}
-      <line x1="60" y1="27" x2="60" y2="15" stroke="#b9c2d4" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="60" cy="12" r="9" fill="var(--accent-400, #818CF8)" opacity="0.25"
-        className={sleeping ? "" : "animate-pulse-subtle"} />
-      <circle cx="60" cy="12" r="4.5" fill="var(--accent-400, #818CF8)" />
-
-      {/* orejas / piezas laterales */}
-      <rect x="15" y="56" width="8" height="22" rx="4" fill="#c4ccdb" />
-      <rect x="97" y="56" width="8" height="22" rx="4" fill="#c4ccdb" />
-
-      {/* cabeza (squircle) */}
-      <rect x="24" y="26" width="72" height="76" rx="26" fill="url(#robi-body)" stroke="#cfd6e4" strokeWidth="1.5" />
-      {/* brillo superior sutil */}
-      <ellipse cx="60" cy="36" rx="22" ry="7" fill="#ffffff" opacity="0.45" />
-
-      {/* visor / pantalla */}
-      <rect x="32" y="45" width="56" height="40" rx="18" fill="url(#robi-screen)" />
-
-      {sleeping ? (
-        <>
-          {/* ojos durmiendo (^ ^) */}
-          <path d="M42 63 q5 -6 10 0" stroke="#5eead4" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-          <path d="M68 63 q5 -6 10 0" stroke="#5eead4" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-        </>
-      ) : (
-        <>
-          {/* ojos grandes brillantes con halo */}
-          <circle cx="47" cy="62" r="9" fill="url(#robi-glow)" />
-          <circle cx="73" cy="62" r="9" fill="url(#robi-glow)" />
-          <g className="panda-eye">
-            <circle cx="47" cy="62" r="5.6" fill="#67e8d8" />
-            <circle cx="45.1" cy="60.1" r="1.8" fill="#ffffff" />
-          </g>
-          <g className="panda-eye">
-            <circle cx="73" cy="62" r="5.6" fill="#67e8d8" />
-            <circle cx="71.1" cy="60.1" r="1.8" fill="#ffffff" />
-          </g>
-          {/* sonrisa en pantalla */}
-          <path d="M52 74 q8 6 16 0" stroke="#5eead4" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-        </>
-      )}
-
-      {/* cachetes sutiles (calidez, no infantil) */}
-      <ellipse cx="40" cy="92" rx="5" ry="3.1" fill="#ff9bb3" opacity="0.3" />
-      <ellipse cx="80" cy="92" rx="5" ry="3.1" fill="#ff9bb3" opacity="0.3" />
-    </svg>
-  );
-}
 
 export default function PandaMascot() {
   const pathname = usePathname() || "/";
@@ -84,6 +17,10 @@ export default function PandaMascot() {
   const [hidden, setHidden] = useState(false);
   const [bubbleOpen, setBubbleOpen] = useState(true);
   const [idle, setIdle] = useState(0);
+  const [reaction, setReaction] = useState<string | null>(null);
+  const [greeting, setGreeting] = useState(true);
+  const [deep, setDeep] = useState(false);
+  const reactionTimer = useRef<number | undefined>(undefined);
 
   // Montaje + preferencia guardada
   useEffect(() => {
@@ -107,11 +44,28 @@ export default function PandaMascot() {
     };
   }, []);
 
-  // Al cambiar de página: reabrir burbuja y reiniciar inactividad
+  // Al cambiar de página: saludo, reabrir burbuja y reiniciar inactividad
   useEffect(() => {
     setIdle(0);
     setBubbleOpen(true);
+    setReaction(null);
+    setGreeting(true);
+    const t = window.setTimeout(() => setGreeting(false), 4500);
+    return () => window.clearTimeout(t);
   }, [pathname]);
+
+  // Scroll profundo → Robi se "emociona" cerca del final (con histéresis)
+  useEffect(() => {
+    const onScroll = () => {
+      const h = document.documentElement;
+      const max = h.scrollHeight - h.clientHeight;
+      if (max <= 0) return;
+      const frac = window.scrollY / max;
+      setDeep((d) => (d ? frac > 0.5 : frac > 0.65));
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   if (!mounted || hidden) {
     // Botón pequeño para volver a invocar a Robi si está oculto
@@ -139,7 +93,16 @@ export default function PandaMascot() {
   const sleeping = idle >= IDLE_SLEEP;
   const showingTip = idle >= IDLE_TIP && !sleeping && tips.length > 0;
   const tipIndex = showingTip ? Math.floor((idle - IDLE_TIP) / TIP_ROTATE) % tips.length : 0;
-  const mensaje = sleeping ? "Zzz... aquí estaré si me necesitas 🤖" : showingTip ? tips[tipIndex] : saludo;
+
+  // Faceta (mood) + mensaje según la interacción
+  let mood: RobiMood;
+  let mensaje: string;
+  if (sleeping) { mood = "sleep"; mensaje = "Zzz... aquí estaré si me necesitas 🤖"; }
+  else if (reaction) { mood = "wink"; mensaje = reaction; }
+  else if (deep) { mood = "sorpresa"; mensaje = MENSAJE_SCROLL; }
+  else if (greeting) { mood = "saludo"; mensaje = saludo; }
+  else if (showingTip) { mood = "idle"; mensaje = tips[tipIndex]; }
+  else { mood = "feliz"; mensaje = saludo; }
 
   return (
     <div className="fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-2 pointer-events-none">
@@ -168,7 +131,7 @@ export default function PandaMascot() {
       {/* Panda */}
       <div className="pointer-events-auto relative flex items-end gap-1">
         {/* Zzz cuando duerme */}
-        {sleeping && (
+        {mood === "sleep" && (
           <div className="panda-zzz absolute -top-2 -left-1 text-(--accent-400) font-bold select-none" aria-hidden="true">
             <span className="text-xs">z</span>
           </div>
@@ -176,15 +139,19 @@ export default function PandaMascot() {
 
         <button
           onClick={() => {
-            setBubbleOpen((v) => !v);
+            const msg = REACCIONES[Math.floor(Math.random() * REACCIONES.length)];
+            setReaction(msg);
+            setBubbleOpen(true);
             setIdle(0);
+            window.clearTimeout(reactionTimer.current);
+            reactionTimer.current = window.setTimeout(() => setReaction(null), 3500);
           }}
-          className={`grid place-items-center h-[88px] w-[88px] rounded-full bg-(--bg-secondary) border border-(--border) shadow-xl transition-transform hover:scale-105 active:scale-95 ${sleeping ? "" : "panda-float"}`}
+          className={`grid place-items-center h-[88px] w-[88px] rounded-full bg-(--bg-secondary) border border-(--border) shadow-xl transition-transform hover:scale-105 active:scale-95 ${mood === "sleep" ? "" : "panda-float"}`}
           aria-label="Hablar con Robi, la mascota"
           title="Robi"
         >
           <div className="w-[68px] h-[68px]">
-            <RobotSVG sleeping={sleeping} />
+            <RobiSvg mood={mood} />
           </div>
         </button>
 

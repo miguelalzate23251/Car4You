@@ -1,23 +1,29 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
-  Moon, Sun, Car, Shield, ShieldCheck, Coins, Users, Leaf, Star,
-  CreditCard, ArrowRight, ChevronRight, MapPin, UserPlus, Search, CheckCircle2,
+  Moon, Sun, Car, Shield, ShieldCheck, Coins, Users, Leaf,
+  CreditCard, ArrowRight, ChevronRight, ChevronDown, MapPin, Search, CheckCircle2, Menu, X,
 } from "lucide-react";
 import RouteMap from "../components/RouteMap";
+import RouteSearchDemo from "../components/landing/RouteSearchDemo";
+import LiveActivity from "../components/landing/LiveActivity";
+import HowItWorks from "../components/landing/HowItWorks";
+import RobiIntro from "../components/landing/RobiIntro";
+import ImpactStats from "../components/landing/ImpactStats";
+import Testimonials from "../components/landing/Testimonials";
 import { useCountUp, useReveal } from "../components/useReveal";
 
 /* ── stat con contador animado ── */
 function CountStat({ value, suffix, prefix, label }: { value: number; suffix?: string; prefix?: string; label: string }) {
   const { value: current, ref } = useCountUp(value);
   return (
-    <div className="text-center px-7 py-4" ref={ref as React.RefObject<HTMLDivElement>}>
-      <p className="count-up text-3xl font-bold text-route leading-none" style={{ fontFamily: "var(--font-display)", letterSpacing: "-0.03em" }}>
+    <div className="text-center px-6 py-3" ref={ref as React.RefObject<HTMLDivElement>}>
+      <p className="count-up text-2xl sm:text-3xl font-bold text-route leading-none" style={{ fontFamily: "var(--font-display)", letterSpacing: "-0.03em" }}>
         {prefix}{current.toLocaleString("es-CO")}{suffix}
       </p>
-      <p className="text-[0.7rem] font-semibold text-(--text-muted) mt-1.5 tracking-[0.14em] uppercase">{label}</p>
+      <p className="text-[0.68rem] font-semibold text-(--text-muted) mt-1.5 tracking-[0.14em] uppercase">{label}</p>
     </div>
   );
 }
@@ -26,7 +32,9 @@ export default function Home() {
   const [isDarkMode, setIsDarkMode] = useState(true);
   const [mounted, setMounted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const revealRef = useReveal<HTMLDivElement>([mounted]);
+  const heroVisualRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -50,15 +58,19 @@ export default function Home() {
     }
   };
 
+  // Parallax sutil del visual del hero siguiendo el mouse (desactivado con reduce-motion)
+  const onHeroMove = (e: React.MouseEvent) => {
+    const el = heroVisualRef.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const dx = (e.clientX - window.innerWidth / 2) / (window.innerWidth / 2);
+    const dy = (e.clientY - window.innerHeight / 2) / (window.innerHeight / 2);
+    el.style.transform = `translate3d(${dx * -16}px, ${dy * -16}px, 0)`;
+  };
+  const onHeroLeave = () => { if (heroVisualRef.current) heroVisualRef.current.style.transform = ""; };
+
   if (!mounted) return null;
 
   const cities = ["Medellín", "Bogotá", "Cali", "Cartagena", "Barranquilla", "Bucaramanga", "Pereira", "Santa Marta", "Manizales", "Cúcuta"];
-
-  const steps = [
-    { icon: UserPlus, title: "Crea tu cuenta", desc: "Regístrate gratis en menos de un minuto como conductor o pasajero." },
-    { icon: Search, title: "Encuentra tu ruta", desc: "Busca viajes por origen y destino, o publica el tuyo si conduces." },
-    { icon: Car, title: "Viaja y ahorra", desc: "Comparte el camino, divide costos y califica tu experiencia." },
-  ];
 
   return (
     <div className="min-h-screen w-full text-(--text) relative overflow-x-hidden" ref={revealRef}>
@@ -83,25 +95,98 @@ export default function Home() {
             <span className="text-xl font-bold text-route" style={{ fontFamily: "var(--font-display)", letterSpacing: "-0.03em" }}>Car4You</span>
           </Link>
 
+          <div className="hidden md:flex items-center gap-7 text-sm font-semibold text-(--text-secondary)">
+            <Link href="/pasajeros" className="hover:text-(--accent-400) transition-colors">Para pasajeros</Link>
+            <Link href="/conductores" className="hover:text-(--accent-400) transition-colors">Para conductores</Link>
+            <a href="#como-funciona" className="hover:text-(--accent-400) transition-colors">Cómo funciona</a>
+          </div>
+
           <div className="flex items-center gap-3">
             <button onClick={toggleTheme}
               className="p-2.5 rounded-xl bg-(--bg-secondary) border border-(--border) text-(--text-muted) hover:text-(--accent-500) hover:border-(--border-accent) transition-all duration-300 hover:scale-105 active:scale-95"
               aria-label={isDarkMode ? "Activar modo claro" : "Activar modo oscuro"}>
               {isDarkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
-            <Link href="/login" className="btn-base btn-secondary text-sm px-4 py-2">Iniciar Sesión</Link>
-            <Link href="/registro" className="btn-base btn-route text-sm px-4 py-2">Registrarse</Link>
+            <Link href="/login" className="hidden sm:inline-flex btn-base btn-secondary text-sm px-4 py-2">Iniciar Sesión</Link>
+            <Link href="/registro" className="hidden sm:inline-flex btn-base btn-route text-sm px-4 py-2">Registrarse</Link>
+
+            {/* Hamburger menu (móvil) */}
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden p-2.5 rounded-xl bg-(--bg-secondary) border border-(--border) text-(--text-muted) hover:text-(--accent-500) transition-all"
+              aria-label="Abrir menú"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
         </div>
+
+        {/* Menú móvil desplegable */}
+        {mobileMenuOpen && (
+          <div className="md:hidden absolute top-full left-0 right-0 bg-(--bg)/95 backdrop-blur-xl border-b border-(--border) shadow-xl animate-fade-in z-40">
+            <div className="container py-4 space-y-3">
+              <Link
+                href="/pasajeros"
+                className="block px-4 py-3 rounded-lg hover:bg-(--bg-secondary) transition-colors text-sm font-semibold text-(--text-secondary) hover:text-(--accent-400)"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                🚗 Para pasajeros
+              </Link>
+              <Link
+                href="/conductores"
+                className="block px-4 py-3 rounded-lg hover:bg-(--bg-secondary) transition-colors text-sm font-semibold text-(--text-secondary) hover:text-(--accent-400)"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                🚘 Para conductores
+              </Link>
+              <a
+                href="#como-funciona"
+                className="block px-4 py-3 rounded-lg hover:bg-(--bg-secondary) transition-colors text-sm font-semibold text-(--text-secondary) hover:text-(--accent-400)"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                ⚙️ Cómo funciona
+              </a>
+              <a
+                href="#beneficios"
+                className="block px-4 py-3 rounded-lg hover:bg-(--bg-secondary) transition-colors text-sm font-semibold text-(--text-secondary) hover:text-(--accent-400)"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                ✨ Beneficios
+              </a>
+              <a
+                href="#opiniones"
+                className="block px-4 py-3 rounded-lg hover:bg-(--bg-secondary) transition-colors text-sm font-semibold text-(--text-secondary) hover:text-(--accent-400)"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                💬 Opiniones
+              </a>
+              <div className="divider my-2" />
+              <Link
+                href="/login"
+                className="block px-4 py-3 rounded-lg hover:bg-(--bg-secondary) transition-colors text-sm font-semibold text-(--text-secondary)"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Iniciar Sesión
+              </Link>
+              <Link
+                href="/registro"
+                className="block px-4 py-3 rounded-lg bg-route/20 border border-route/30 text-route hover:bg-route/30 transition-colors text-sm font-semibold"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Registrarse
+              </Link>
+            </div>
+          </div>
+        )}
       </nav>
 
       {/* ══ HERO ══ */}
-      <section className="map-bg relative overflow-hidden">
-        <div className="container grid lg:grid-cols-2 gap-10 items-center py-12 lg:py-16">
+      <section className="map-bg relative overflow-hidden" onMouseMove={onHeroMove} onMouseLeave={onHeroLeave}>
+        <div className="container grid lg:grid-cols-2 gap-10 items-center min-h-[86vh] py-12 lg:py-16">
           {/* Texto */}
           <div className="text-center lg:text-left">
             <div className="live-chip mb-5 animate-fade-in">
-              <span className="live-dot" /> Medellín y Valle de Aburrá · Disponible ahora
+              <span className="live-dot" /> Medellín y todo Colombia · Disponible ahora
             </div>
             <h1 className="animate-fade-in mb-5" style={{ animationDelay: "0.08s" }}>
               Comparte el camino,{" "}
@@ -114,7 +199,7 @@ export default function Home() {
               <Link href="/registro" className="btn-base btn-route px-8 py-3.5">
                 Comenzar gratis <ArrowRight className="w-4 h-4" />
               </Link>
-              <Link href="/login" className="btn-base btn-secondary px-8 py-3.5">Ya tengo cuenta</Link>
+              <a href="#como-funciona" className="btn-base btn-secondary px-8 py-3.5">Ver cómo funciona</a>
             </div>
 
             {/* Stats */}
@@ -127,28 +212,34 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Visual mapa */}
-          <div className="animate-scale-in max-w-[400px] mx-auto w-full" style={{ animationDelay: "0.2s" }}>
+          {/* Visual: buscador "vivo" + mapa, con parallax */}
+          <div ref={heroVisualRef} className="animate-scale-in max-w-[440px] mx-auto w-full transition-transform duration-300 ease-out" style={{ animationDelay: "0.2s" }}>
+            <div className="mb-4"><RouteSearchDemo /></div>
             <RouteMap />
           </div>
         </div>
+
+        {/* Indicador de scroll */}
+        <a href="#como-funciona" aria-label="Descubre más"
+          className="hidden lg:flex absolute left-1/2 -translate-x-1/2 bottom-5 flex-col items-center gap-1 text-(--text-muted) hover:text-(--accent-400) transition-colors">
+          <span className="text-[0.7rem] font-semibold uppercase tracking-widest">Descubre más</span>
+          <ChevronDown className="h-5 w-5 animate-bounce" />
+        </a>
       </section>
 
-      {/* ══ ELIGE TU ROL (dos cards animadas) ══ */}
-      <section className="px-4 pb-4 -mt-2">
+      {/* ══ ACTIVIDAD EN VIVO ══ */}
+      <LiveActivity />
+
+      {/* ══ ELIGE TU ROL ══ */}
+      <section className="px-4 py-20 sm:py-28">
         <div className="container">
           <div className="grid md:grid-cols-2 gap-5">
             {/* Pasajero */}
-            <Link
-              href="/registro"
-              className="group relative overflow-hidden rounded-[1.75rem] border border-(--border) p-7 sm:p-8 animate-fade-in hover:-translate-y-1.5 transition-all duration-300 hover:border-(--border-accent)"
-              style={{ animationDelay: "0.36s" }}
-            >
-              {/* halo */}
+            <Link href="/pasajeros"
+              className="group relative overflow-hidden rounded-[1.75rem] border border-(--border) p-7 sm:p-8 reveal-on-scroll hover:-translate-y-1.5 transition-all duration-300 hover:border-(--border-accent)">
               <div className="absolute -right-16 -top-16 w-56 h-56 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                 style={{ background: "radial-gradient(circle, rgba(34,211,238,0.25), transparent 70%)" }} aria-hidden="true" />
               <div className="absolute inset-0 -z-10 opacity-30" style={{ background: "var(--gradient-route-soft)" }} aria-hidden="true" />
-
               <div className="relative flex items-start justify-between gap-4 mb-5">
                 <span className="grid place-items-center h-14 w-14 rounded-2xl text-white shadow-lg transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3"
                   style={{ background: "linear-gradient(135deg,#0891B2,#22D3EE)" }}>
@@ -156,12 +247,10 @@ export default function Home() {
                 </span>
                 <span className="live-chip"><span className="live-dot" /> Pasajero</span>
               </div>
-
               <h3 className="relative text-2xl font-bold mb-2">Solicita un viaje</h3>
               <p className="relative text-(--text-secondary) text-sm leading-relaxed mb-5 max-w-sm">
                 Encuentra conductores que van a tu destino, reserva tu asiento y viaja cómodo pagando mucho menos.
               </p>
-
               <ul className="relative space-y-2 mb-6">
                 {["Hasta 60% más barato que un taxi", "Reserva en segundos", "Conductores verificados"].map((t) => (
                   <li key={t} className="flex items-center gap-2 text-sm text-(--text-secondary)">
@@ -169,23 +258,17 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-
               <span className="relative inline-flex items-center gap-2 font-bold text-(--mob-cyan)">
-                Buscar mi viaje
-                <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5" />
+                Buscar mi viaje <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5" />
               </span>
             </Link>
 
             {/* Conductor */}
-            <Link
-              href="/registro"
-              className="group relative overflow-hidden rounded-[1.75rem] border border-(--border) p-7 sm:p-8 animate-fade-in hover:-translate-y-1.5 transition-all duration-300 hover:border-(--border-accent)"
-              style={{ animationDelay: "0.44s" }}
-            >
+            <Link href="/conductores"
+              className="group relative overflow-hidden rounded-[1.75rem] border border-(--border) p-7 sm:p-8 reveal-on-scroll hover:-translate-y-1.5 transition-all duration-300 hover:border-(--border-accent)">
               <div className="absolute -right-16 -top-16 w-56 h-56 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                 style={{ background: "radial-gradient(circle, rgba(168,85,247,0.25), transparent 70%)" }} aria-hidden="true" />
               <div className="absolute inset-0 -z-10 opacity-30" style={{ background: "var(--gradient-route-soft)" }} aria-hidden="true" />
-
               <div className="relative flex items-start justify-between gap-4 mb-5">
                 <span className="grid place-items-center h-14 w-14 rounded-2xl text-white shadow-lg transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3"
                   style={{ background: "linear-gradient(135deg,#7C3AED,#A855F7)" }}>
@@ -193,12 +276,10 @@ export default function Home() {
                 </span>
                 <span className="label-chip">Conductor</span>
               </div>
-
               <h3 className="relative text-2xl font-bold mb-2">Conviértete en conductor</h3>
               <p className="relative text-(--text-secondary) text-sm leading-relaxed mb-5 max-w-sm">
-                Aprovecha los asientos vacíos de tu carro, comparte gastos de gasolina y genera ingresos extra en tus rutas habituales.
+                Aprovecha los asientos vacíos de tu carro, comparte gastos de gasolina y genera ingresos extra en tus rutas.
               </p>
-
               <ul className="relative space-y-2 mb-6">
                 {["Genera ingresos en tus trayectos", "Tú eliges horario y precio", "Recibe pagos seguros"].map((t) => (
                   <li key={t} className="flex items-center gap-2 text-sm text-(--text-secondary)">
@@ -206,10 +287,8 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-
               <span className="relative inline-flex items-center gap-2 font-bold text-(--violet-400)">
-                Empezar a conducir
-                <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5" />
+                Empezar a conducir <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5" />
               </span>
             </Link>
           </div>
@@ -229,39 +308,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ══ CÓMO FUNCIONA ══ */}
-      <section className="py-12 px-4">
-        <div className="container">
-          <div className="text-center mb-10 reveal-on-scroll">
-            <div className="label-chip mb-4">Cómo funciona</div>
-            <h2 className="mb-3">Tu próximo viaje en <span className="text-route">3 pasos</span></h2>
-            <p className="text-(--text-secondary) max-w-xl mx-auto">Empezar es así de simple. Sin trámites, sin complicaciones.</p>
-          </div>
+      {/* ══ CÓMO FUNCIONA (scroll-storytelling) ══ */}
+      <HowItWorks />
 
-          <div className="grid md:grid-cols-3 gap-6 relative">
-            {/* línea conectora */}
-            <div className="hidden md:block absolute top-12 left-[16%] right-[16%] h-0.5 -z-10" style={{ background: "var(--gradient-route)", opacity: 0.3 }} />
-            {steps.map((s, i) => (
-              <div key={i} className="text-center reveal-on-scroll" style={{ transitionDelay: `${i * 0.12}s` }}>
-                <div className="relative inline-grid place-items-center mb-5">
-                  <div className="conic-ring grid place-items-center h-24 w-24 rounded-full bg-(--bg-card) border border-(--border)">
-                    <s.icon className="w-9 h-9 text-(--accent-400)" />
-                  </div>
-                  <span className="absolute -top-1 -right-1 grid place-items-center h-7 w-7 rounded-full text-white text-sm font-bold" style={{ background: "var(--gradient-route)" }}>{i + 1}</span>
-                </div>
-                <h3 className="text-xl font-bold mb-2">{s.title}</h3>
-                <p className="text-(--text-secondary) text-sm leading-relaxed max-w-xs mx-auto">{s.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* ══ ROBI ══ */}
+      <RobiIntro />
 
-      {/* ══ POR QUÉ (bento: encabezado a la izq + tarjetas a la der, sin huecos) ══ */}
-      <section className="py-12 px-4">
+      {/* ══ POR QUÉ (bento) ══ */}
+      <section id="beneficios" className="py-20 sm:py-28 px-4 scroll-mt-24">
         <div className="container">
           <div className="grid lg:grid-cols-12 gap-8 items-start">
-            {/* Encabezado lateral — llena el espacio horizontal */}
             <div className="lg:col-span-4 lg:sticky lg:top-28 reveal-on-scroll">
               <div className="label-chip mb-4">Por qué Car4You</div>
               <h2 className="mb-4">Todo lo que necesitas para <span className="text-route">viajar mejor</span></h2>
@@ -272,7 +328,7 @@ export default function Home() {
                 {[
                   { icon: ShieldCheck, text: "Verificación de identidad en cada cuenta" },
                   { icon: MapPin, text: "Cobertura en las principales ciudades" },
-                  { icon: Star, text: "Calificaciones reales tras cada viaje" },
+                  { icon: CheckCircle2, text: "Calificaciones reales tras cada viaje" },
                 ].map((item, i) => (
                   <div key={i} className="flex items-center gap-3 text-sm text-(--text-secondary)">
                     <span className="grid place-items-center h-8 w-8 rounded-lg bg-(--bg-card) border border-(--border) text-(--mob-cyan) shrink-0">
@@ -284,9 +340,7 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Bento de beneficios */}
             <div className="lg:col-span-8 grid sm:grid-cols-2 gap-4 auto-rows-fr">
-              {/* Tile destacado (ancho) */}
               <div className="group gradient-border tilt-card reveal-on-scroll sm:col-span-2 p-7 flex flex-col sm:flex-row gap-6 items-start overflow-hidden relative">
                 <div className="absolute inset-0 -z-10 opacity-40" style={{ background: "var(--gradient-route-soft)" }} />
                 <div className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3" style={{ background: "linear-gradient(135deg,#4F46E5,#6366F1)" }}>
@@ -319,10 +373,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ══ CTA FINAL (único) ══ */}
-      <section className="py-12 px-4">
+      {/* ══ IMPACTO EN NÚMEROS ══ */}
+      <ImpactStats />
+
+      {/* ══ TESTIMONIOS ══ */}
+      <Testimonials />
+
+      {/* ══ CTA FINAL ══ */}
+      <section className="py-20 sm:py-28 px-4">
         <div className="container">
-          <div className="relative rounded-[2rem] overflow-hidden border border-(--border-accent) px-6 py-14 md:p-16 text-center map-bg">
+          <div className="relative rounded-[2rem] overflow-hidden border border-(--border-accent) px-6 py-14 md:p-16 text-center map-bg reveal-on-scroll">
             <div className="absolute inset-0 -z-10" aria-hidden="true" style={{ background: "var(--gradient-route-soft)" }} />
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-(--mob-cyan)/60 to-transparent" />
             <div className="label-chip mb-5 mx-auto w-fit">Comienza ahora</div>
@@ -331,7 +391,6 @@ export default function Home() {
               Regístrate gratis y empieza a ahorrar, o genera ingresos como conductor.
             </p>
 
-            {/* Tabla comparativa */}
             <div className="max-w-lg mx-auto mb-8 overflow-hidden rounded-2xl border border-(--border-accent)/60 bg-(--bg-card)/80 backdrop-blur-sm text-left">
               <div className="grid grid-cols-3 text-xs font-bold uppercase tracking-wider border-b border-(--border)">
                 <div className="px-4 py-3 text-(--text-muted)">Aspecto</div>
@@ -378,9 +437,9 @@ export default function Home() {
             </div>
 
             {[
-              { heading: "Producto", links: [{ label: "Características", href: "/#features" }, { label: "Cómo funciona", href: "/" }, { label: "Seguridad", href: "/" }, { label: "Ciudades", href: "/" }] },
-              { heading: "Empresa", links: [{ label: "Nosotros", href: "/" }, { label: "Blog", href: "/" }, { label: "Carreras", href: "/registro" }, { label: "Contacto", href: "/login" }] },
-              { heading: "Legal", links: [{ label: "Privacidad", href: "/" }, { label: "Términos", href: "/" }, { label: "Cookies", href: "/" }, { label: "Licencias", href: "/" }] },
+              { heading: "Producto", links: [{ label: "Cómo funciona", href: "#como-funciona" }, { label: "Beneficios", href: "#beneficios" }, { label: "Opiniones", href: "#opiniones" }] },
+              { heading: "Empresa", links: [{ label: "Registrarse", href: "/registro" }, { label: "Iniciar sesión", href: "/login" }] },
+              { heading: "Legal", links: [{ label: "Privacidad", href: "/" }, { label: "Términos", href: "/" }] },
             ].map((col) => (
               <div key={col.heading}>
                 <h4 className="text-sm font-bold text-(--text) mb-4 tracking-wide">{col.heading}</h4>
@@ -396,7 +455,7 @@ export default function Home() {
           </div>
 
           <div className="pt-8 border-t border-(--border) flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-xs text-(--text-subtle)">© 2025 Car4You. Todos los derechos reservados.</p>
+            <p className="text-xs text-(--text-subtle)">© 2026 Car4You. Todos los derechos reservados.</p>
             <div className="flex items-center gap-2 text-xs text-(--text-subtle)">
               <CheckCircle2 className="w-3.5 h-3.5 text-(--mob-cyan)" /> Hecho con cuidado para tu movilidad
             </div>
